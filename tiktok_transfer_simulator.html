@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>TikTok Transfer</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: #f3f4f6;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+        /* Mobile frame container on desktop */
+        .app-container {
+            max-width: 430px;
+            min-height: 100dvh;
+            margin: 0 auto;
+            background-color: #ffffff;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.08);
+        }
+        /* Custom TikTok Spinner */
+        .tt-spinner {
+            width: 22px;
+            height: 22px;
+            border: 2.5px solid rgba(254, 44, 85, 0.2);
+            border-top-color: #FE2C55;
+            border-radius: 50%;
+            animation: spin 0.75s linear infinite;
+        }
+        .tt-spinner-white {
+            width: 20px;
+            height: 20px;
+            border: 2.5px solid rgba(255, 255, 255, 0.3);
+            border-top-color: #ffffff;
+            border-radius: 50%;
+            animation: spin 0.75s linear infinite;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        /* Smooth modal fade */
+        .modal-backdrop {
+            background-color: rgba(0, 0, 0, 0.45);
+            backdrop-filter: blur(2px);
+            transition: opacity 0.2s ease;
+        }
+        /* Custom scrollbar hiding */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="text-[#161823] antialiased">
+
+    <!-- Main Mobile App Wrapper -->
+    <div class="app-container overflow-hidden">
+        
+        <!-- Top Navigation Bar -->
+        <header class="sticky top-0 z-20 bg-white/95 backdrop-blur-sm px-4 pt-3 pb-2.5 flex items-center justify-between border-b border-gray-100">
+            <div class="flex items-center space-x-3">
+                <button onclick="showToast('Navigation action simulated')" class="p-1.5 -ml-1.5 rounded-full hover:bg-gray-100 active:bg-gray-200 transition" aria-label="Back">
+                    <svg class="w-5 h-5 text-[#161823]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+                    </svg>
+                </button>
+                <button onclick="resetForm()" class="p-1.5 rounded-full hover:bg-gray-100 active:bg-gray-200 transition" aria-label="Close">
+                    <svg class="w-5 h-5 text-[#161823]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+
+            <h1 class="text-[16px] font-bold tracking-tight text-[#161823]">TikTok Transfer</h1>
+
+            <div class="flex items-center space-x-1">
+                <!-- Help / Info Modal Trigger -->
+                <button onclick="openModal('helpModal')" class="p-1.5 rounded-full hover:bg-gray-100 active:bg-gray-200 transition" aria-label="Help">
+                    <svg class="w-5 h-5 text-[#161823]" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                        <circle cx="12" cy="12" r="9.5"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9.75 9.25a2.25 2.25 0 014.37.75c0 1.5-2.12 2-2.12 3.25m.05 3h.01"/>
+                    </svg>
+                </button>
+                <!-- Discrete More/Settings Trigger -->
+                <button onclick="openModal('settingsModal')" class="p-1.5 -mr-1.5 rounded-full hover:bg-gray-100 active:bg-gray-200 transition" aria-label="Customize Balance">
+                    <svg class="w-5 h-5 text-[#161823]" fill="currentColor" viewBox="0 0 24 24">
+                        <circle cx="5" cy="12" r="1.7"/>
+                        <circle cx="12" cy="12" r="1.7"/>
+                        <circle cx="19" cy="12" r="1.7"/>
+                    </svg>
+                </button>
+            </div>
+        </header>
+
+        <!-- Sub-header Bar -->
+        <div class="px-4 py-2.5 flex items-center justify-between">
+            <button onclick="openModal('settingsModal')" class="p-1 text-gray-500 hover:text-gray-800 transition" title="Edit Balance">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+                </svg>
+            </button>
+            <span class="text-[14px] font-semibold text-[#161823]">Transfer</span>
+            <div class="w-6"></div> <!-- Spacer for alignment -->
+        </div>
+
+        <!-- Main Content Area -->
+        <main class="flex-1 px-5 pt-2 pb-8 overflow-y-auto no-scrollbar">
+            
+            <!-- Balance Display Section -->
+            <section class="text-center mt-1 mb-6">
+                <p class="text-[13px] font-medium text-gray-500 mb-1">TikTok Coins Balance</p>
+                
+                <!-- Tapping the balance opens the customization modal -->
+                <div onclick="openModal('settingsModal')" class="cursor-pointer group inline-block">
+                    <h2 id="balanceUsdDisplay" class="text-[34px] sm:text-[36px] font-extrabold tracking-tight text-[#161823] leading-tight group-active:scale-[0.99] transition-transform">
+                        $5,407,973.60
+                    </h2>
+                </div>
+
+                <!-- Subtext with exact USD + Gold Coin Icon + Coin Count -->
+                <div class="flex items-center justify-center space-x-1.5 mt-1.5 text-[12.5px] text-gray-500 font-medium">
+                    <span id="subUsdDisplay">≈ $5,407,973.60</span>
+                    <span class="text-gray-300">|</span>
+                    <span class="inline-flex items-center space-x-1 text-gray-700 font-semibold">
+                        <!-- Custom SVG TikTok Gold Coin -->
+                        <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none">
+                            <circle cx="12" cy="12" r="11" fill="#FFB800"/>
+                            <circle cx="12" cy="12" r="8.5" fill="#FFD026" stroke="#E59800" stroke-width="1.2"/>
+                            <path d="M13.3 7.5v5.8a2.3 2.3 0 11-1.8-2.25V9.3a4 4 0 103.5 3.95V10.4c.8.55 1.75.88 2.8.9V9.6c-1.45-.05-2.65-1.15-2.8-2.1h-1.7z" fill="#B86E00"/>
+                        </svg>
+                        <span id="balanceCoinsDisplay">446,202,442</span>
+                    </span>
+                </div>
+
+                <p class="text-[11.5px] text-gray-400 mt-1">Available balance to exchange the Coins</p>
+            </section>
+
+            <!-- Recipient Input & Action Section -->
+            <section class="mb-7">
+                <label for="usernameInput" class="block text-[13px] font-semibold text-[#161823] mb-2">
+                    TikTok username
+                </label>
+                
+                <div id="inputWrapper" class="relative flex items-center bg-[#F8F8F8] border-[1.5px] border-gray-200 focus-within:border-[#FE2C55] focus-within:bg-white rounded-xl px-3.5 py-3 transition-all">
+                    <span class="text-gray-400 font-semibold text-[15px] mr-1.5 select-none">@</span>
+                    <input 
+                        type="text" 
+                        id="usernameInput" 
+                        placeholder="username" 
+                        autocomplete="off"
+                        autocapitalize="none"
+                        spellcheck="false"
+                        class="w-full bg-transparent text-[15px] font-medium text-[#161823] placeholder-gray-400 focus:outline-none"
+                        oninput="handleUsernameInput()"
+                    />
+                    <button id="clearInputBtn" onclick="clearUsername()" class="hidden text-gray-400 hover:text-gray-600 p-0.5">
+                        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/>
+                        </svg>
+                    </button>
+                </div>
+
+                <!-- Transfer Action Button (Matches Screenshot Gray Box + Red Spinner state) -->
+                <button 
+                    id="transferBtn" 
+                    onclick="initiateTransfer()" 
+                    class="w-full mt-3.5 h-[48px] rounded-xl font-semibold text-[15px] flex items-center justify-center transition-all duration-200 bg-[#F1F1F2] text-gray-400 cursor-not-allowed"
+                    disabled
+                >
+                    <span id="transferBtnContent">Transfer</span>
+                </button>
+            </section>
+
+            <!-- Exchange Earnings for Coins Grid -->
+            <section>
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="text-[13.5px] font-bold text-[#161823]">Exchange earnings for Coins</h3>
+                    <span id="selectedBadge" class="text-[11.5px] font-medium text-[#FE2C55] bg-[#FE2C55]/10 px-2 py-0.5 rounded-md">
+                        15,000 Coins selected
+                    </span>
+                </div>
+
+                <!-- 3-Column Package Grid -->
+                <div id="packagesGrid" class="grid grid-cols-3 gap-2.5">
+                    <!-- Package cards injected by JS -->
+                </div>
+            </section>
+
+            <!-- Recent Simulated Transfers Log (Optional clean history) -->
+            <section id="historySection" class="mt-7 hidden">
+                <div class="flex items-center justify-between mb-2">
+                    <h4 class="text-[12px] font-semibold text-gray-400 uppercase tracking-wider">Recent Transfers</h4>
+                    <button onclick="clearHistory()" class="text-[11px] text-gray-400 hover:text-gray-600">Clear</button>
+                </div>
+                <div id="historyList" class="space-y-2"></div>
+            </section>
+
+        </main>
+
+        <!-- Custom Amount Modal -->
+        <div id="customModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
+            <div class="bg-white w-full max-w-[340px] rounded-2xl p-5 shadow-2xl transform transition-all">
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="text-[16px] font-bold text-[#161823]">Custom Coin Amount</h3>
+                    <button onclick="closeModal('customModal')" class="text-gray-400 hover:text-gray-600 p-1">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                        </svg>
+                    </button>
+                </div>
+                <p class="text-[12.5px] text-gray-500 mb-3">Enter the number of Coins you want to send.</p>
+                
+                <div class="flex items-center bg-[#F8F8F8] border border-gray-200 focus-within:border-[#FE2C55] rounded-xl px-3.5 py-2.5 mb-2">
+                    <svg class="w-5 h-5 mr-2 shrink-0" viewBox="0 0 24 24" fill="none">
+                        <circle cx="12" cy="12" r="11" fill="#FFB800"/>
+                        <circle cx="12" cy="12" r="8.5" fill="#FFD026" stroke="#E59800" stroke-width="1.2"/>
+                        <path d="M13.3 7.5v5.8a2.3 2.3 0 11-1.8-2.25V9.3a4 4 0 103.5 3.95V10.4c.8.55 1.75.88 2.8.9V9.6c-1.45-.05-2.65-1.15-2.8-2.1h-1.7z" fill="#B86E00"/>
+                    </svg>
+                    <input type="number" id="customCoinsInput" placeholder="e.g. 250000" min="1" class="w-full bg-transparent text-[16px] font-bold text-[#161823] focus:outline-none" oninput="updateCustomUsdPreview()">
+                </div>
+                <p class="text-[12px] text-gray-500 mb-4">Estimated value: <span id="customUsdPreview" class="font-semibold text-[#161823]">$0.00</span></p>
+                
+                <button onclick="applyCustomAmount()" class="w-full py-3 rounded-xl bg-[#FE2C55] hover:bg-[#e6254b] text-white font-semibold text-[14px] transition">
+                    Confirm Amount
+                </button>
+            </div>
+        </div>
+
+        <!-- Settings / Balance Editor Modal -->
+        <div id="settingsModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
+            <div class="bg-white w-full max-w-[350px] rounded-2xl p-5 shadow-2xl">
+                <div class="flex items-center justify-between mb-3">
+                    <div class="flex items-center space-x-2">
+                        <h3 class="text-[16px] font-bold text-[#161823]">Customize Simulator</h3>
+                        <span class="text-[10px] font-bold uppercase tracking-wider bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full">Demo</span>
+                    </div>
+                    <button onclick="closeModal('settingsModal')" class="text-gray-400 hover:text-gray-600 p-1">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                        </svg>
+                    </button>
+                </div>
+                
+                <p class="text-[12px] text-gray-500 mb-4">Adjust your simulated USD balance and Coin count for entertainment purposes.</p>
+                
+                <div class="space-y-3 mb-4">
+                    <div>
+                        <label class="block text-[12px] font-semibold text-gray-700 mb-1">USD Balance ($)</label>
+                        <input type="number" step="0.01" id="editUsdInput" class="w-full bg-[#F8F8F8] border border-gray-200 rounded-xl px-3.5 py-2.5 text-[14px] font-semibold text-[#161823] focus:outline-none focus:border-[#FE2C55]">
+                    </div>
+                    <div>
+                        <label class="block text-[12px] font-semibold text-gray-700 mb-1">Coins Balance</label>
+                        <input type="number" id="editCoinsInput" class="w-full bg-[#F8F8F8] border border-gray-200 rounded-xl px-3.5 py-2.5 text-[14px] font-semibold text-[#161823] focus:outline-none focus:border-[#FE2C55]">
+                    </div>
+                </div>
+
+                <div class="flex space-x-2">
+                    <button onclick="resetDefaultBalance()" class="flex-1 py-2.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold text-[13px] transition">
+                        Reset Default
+                    </button>
+                    <button onclick="saveCustomBalance()" class="flex-1 py-2.5 rounded-xl bg-[#FE2C55] hover:bg-[#e6254b] text-white font-semibold text-[13px] transition">
+                        Save Changes
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Help / Transparency Disclaimer Modal -->
+        <div id="helpModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
+            <div class="bg-white w-full max-w-[350px] rounded-2xl p-5 shadow-2xl">
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="text-[16px] font-bold text-[#161823]">About TikTok Transfer</h3>
+                    <button onclick="closeModal('helpModal')" class="text-gray-400 hover:text-gray-600 p-1">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                        </svg>
+                    </button>
+                </div>
+
+                <!-- Clear Simulation / Prank Mode Badge -->
+                <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 mb-3.5 flex items-start space-x-2.5">
+                    <span class="text-amber-600 text-base leading-none mt-0.5">ℹ️</span>
+                    <div>
+                        <p class="text-[12.5px] font-bold text-amber-900">Simulation / Prank Mode Active</p>
+                        <p class="text-[11.5px] text-amber-800 mt-0.5 leading-relaxed">
+                            This application is a local visual simulator created strictly for entertainment and prank videos. No real money, cryptocurrency, or TikTok Coins are transferred or connected to any account.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="text-[12px] text-gray-500 space-y-1.5 mb-4">
+                    <p>• <strong>Tip:</strong> Tap the balance amount or the top-right <strong>•••</strong> menu to customize your displayed USD and Coin balance.</p>
+                    <p>• Select any Coin package below and enter a username to trigger the transfer animation.</p>
+                </div>
+
+                <button onclick="closeModal('helpModal')" class="w-full py-2.5 rounded-xl bg-[#161823] text-white font-semibold text-[13.5px] transition">
+                    Got it
+                </button>
+            </div>
+        </div>
+
+        <!-- Transfer Success Confirmation Modal -->
+        <div id="successModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
+            <div class="bg-white w-full max-w-[330px] rounded-2xl p-6 text-center shadow-2xl transform transition-all">
+                <div class="w-14 h-14 rounded-full bg-emerald-50 text-emerald-500 flex items-center justify-center mx-auto mb-3.5">
+                    <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                    </svg>
+                </div>
+                <h3 class="text-[18px] font-bold text-[#161823]">Transfer Completed</h3>
+                <p id="successMessage" class="text-[13.5px] text-gray-600 mt-1.5 mb-4 leading-relaxed">
+                    Sent 15,000 Coins to <span class="font-bold text-[#161823]">@username</span>
+                </p>
+                <div class="bg-gray-50 rounded-xl p-3 mb-5 text-[12px] text-gray-500 flex justify-between">
+                    <span>Transaction ID</span>
+                    <span id="txIdDisplay" class="font-mono font-semibold text-gray-700">#TT9482710</span>
+                </div>
+                <button onclick="closeModal('successModal')" class="w-full py-3 rounded-xl bg-[#FE2C55] text-white font-semibold text-[14px] active:scale-[0.99] transition">
+                    Done
+                </button>
+            </div>
+        </div>
+
+        <!-- Floating Notification Toast -->
+        <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-[#161823]/90 text-white text-[13px] font-medium px-4 py-2.5 rounded-full shadow-lg opacity-0 pointer-events-none transition-opacity duration-200 whitespace-nowrap">
+            Notification
+        </div>
+
+    </div>
+
+    <script>
+        // --- State Management ---
+        const DEFAULT_USD = 5407973.60;
+        const DEFAULT_COINS = 446202442;
+        const COIN_TO_USD_RATE = 0.012136; // Matches screenshot ratios (~250 coins = $3.03)
+
+        let state = {
+            usdBalance: DEFAULT_USD,
+            coinsBalance: DEFAULT_COINS,
+            selectedPackageIndex: 2, // Default to 15,000 coins
+            customCoins: 50000,
+            isTransferring: false,
+            history: []
+        };
+
+        const packages = [
+            { coins: 250, usd: 3.03 },
+            { coins: 500, usd: 6.07 },
+            { coins: 15000, usd: 182.04 },
+            { coins: 50000, usd: 606.80 },
+            { coins: 100000, usd: 1213.60 },
+            { isCustom: true, coins: 250000, usd: 3034.00 }
+        ];
+
+        // --- Initialization ---
+        window.onload = function() {
+            renderBalance();
+            renderPackages();
+            updateButtonState();
+        };
+
+        // --- Formatting Helpers ---
+        function formatUSD(amount) {
+            return '$' + Number(amount).toLocaleString('en-US', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            });
+        }
+
+        function formatNumber(num) {
+            return Math.floor(Number(num)).toLocaleString('en-US');
+        }
+
+        // --- UI Rendering ---
+        function renderBalance() {
+            document.getElementById('balanceUsdDisplay').textContent = formatUSD(state.usdBalance);
+            document.getElementById('subUsdDisplay').textContent = '≈ ' + formatUSD(state.usdBalance);
+            document.getElementById('balanceCoinsDisplay').textContent = formatNumber(state.coinsBalance);
+        }
+
+        function renderPackages() {
+            const grid = document.getElementById('packagesGrid');
+            grid.innerHTML = '';
+
+            packages.forEach((pkg, idx) => {
+                const isSelected = state.selectedPackageIndex === idx;
+                const card = document.createElement('button');
+                card.type = 'button';
+                card.onclick = () => selectPackage(idx);
+
+                const baseClasses = 'flex flex-col items-center justify-center py-3.5 px-2 rounded-xl border-[1.5px] transition-all duration-150 active:scale-[0.97]';
+                const activeClasses = isSelected 
+                    ? 'border-[#FE2C55] bg-[#FE2C55]/[0.04] shadow-sm' 
+                    : 'border-gray-100 bg-[#F8F8F8] hover:border-gray-200';
+
+                card.className = `${baseClasses} ${activeClasses}`;
+
+                if (pkg.isCustom) {
+                    card.innerHTML = `
+                        <div class="flex items-center space-x-1 mb-1">
+                            ${getCoinSvg('w-4 h-4')}
+                            <span class="text-[14px] font-bold text-[#161823]">Custom</span>
+                        </div>
+                        <span class="text-[11px] font-medium text-gray-400">
+                            ${isSelected ? formatNumber(pkg.coins) + ' Coins' : 'Large amount'}
+                        </span>
+                    `;
+                } else {
+                    card.innerHTML = `
+                        <div class="flex items-center space-x-1 mb-1">
+                            ${getCoinSvg('w-4 h-4')}
+                            <span class="text-[14.5px] font-bold text-[#161823]">${formatNumber(pkg.coins)}</span>
+                        </div>
+                        <span class="text-[11.5px] font-medium ${isSelected ? 'text-[#FE2C55]' : 'text-gray-400'}">
+                            ${formatUSD(pkg.usd)}
+                        </span>
+                    `;
+                }
+
+                grid.appendChild(card);
+            });
+
+            const activePkg = packages[state.selectedPackageIndex];
+            document.getElementById('selectedBadge').textContent = `${formatNumber(activePkg.coins)} Coins selected`;
+        }
+
+        function getCoinSvg(sizeClass) {
+            return `
+                <svg class="${sizeClass} shrink-0" viewBox="0 0 24 24" fill="none">
+                    <circle cx="12" cy="12" r="11" fill="#FFB800"/>
+                    <circle cx="12" cy="12" r="8.5" fill="#FFD026" stroke="#E59800" stroke-width="1.2"/>
+                    <path d="M13.3 7.5v5.8a2.3 2.3 0 11-1.8-2.25V9.3a4 4 0 103.5 3.95V10.4c.8.55 1.75.88 2.8.9V9.6c-1.45-.05-2.65-1.15-2.8-2.1h-1.7z" fill="#B86E00"/>
+                </svg>
+            `;
+        }
+
+        // --- Package Selection & Custom Amount ---
+        function selectPackage(index) {
+            state.selectedPackageIndex = index;
+            renderPackages();
+            if (packages[index].isCustom) {
+                document.getElementById('customCoinsInput').value = packages[index].coins;
+                updateCustomUsdPreview();
+                openModal('customModal');
+            }
+        }
+
+        function updateCustomUsdPreview() {
+            const val = parseInt(document.getElementById('customCoinsInput').value, 10) || 0;
+            const usd = val * COIN_TO_USD_RATE;
+            document.getElementById('customUsdPreview').textContent = formatUSD(usd);
+        }
+
+        function applyCustomAmount() {
+            const val = parseInt(document.getElementById('customCoinsInput').value, 10);
+            if (!val || val <= 0) {
+                showToast('Please enter a valid coin amount');
+                return;
+            }
+            const customIdx = packages.findIndex(p => p.isCustom);
+            packages[customIdx].coins = val;
+            packages[customIdx].usd = +(val * COIN_TO_USD_RATE).toFixed(2);
+            state.selectedPackageIndex = customIdx;
+            renderPackages();
+            closeModal('customModal');
+        }
+
+        // --- Input & Button States ---
+        function handleUsernameInput() {
+            const input = document.getElementById('usernameInput');
+            // Strip leading @ if user pastes "@username"
+            if (input.value.startsWith('@')) {
+                input.value = input.value.replace(/^@+/, '');
+            }
+            const clearBtn = document.getElementById('clearInputBtn');
+            if (input.value.trim().length > 0) {
+                clearBtn.classList.remove('hidden');
+            } else {
+                clearBtn.classList.add('hidden');
+            }
+            updateButtonState();
+        }
+
+        function clearUsername() {
+            const input = document.getElementById('usernameInput');
+            input.value = '';
+            input.focus();
+            handleUsernameInput();
+        }
+
+        function updateButtonState() {
+            const username = document.getElementById('usernameInput').value.trim();
+            const btn = document.getElementById('transferBtn');
+            const content = document.getElementById('transferBtnContent');
+
+            if (state.isTransferring) {
+                btn.disabled = true;
+                btn.className = 'w-full mt-3.5 h-[48px] rounded-xl font-semibold text-[15px] flex items-center justify-center bg-[#F1F1F2] cursor-wait';
+                content.innerHTML = `<div class="tt-spinner"></div>`;
+                return;
+            }
+
+            if (username.length > 0) {
+                btn.disabled = false;
+                btn.className = 'w-full mt-3.5 h-[48px] rounded-xl font-semibold text-[15px] flex items-center justify-center transition-all duration-200 bg-[#FE2C55] hover:bg-[#e6254b] active:scale-[0.99] text-white shadow-sm cursor-pointer';
+                content.textContent = 'Transfer';
+            } else {
+                btn.disabled = true;
+                btn.className = 'w-full mt-3.5 h-[48px] rounded-xl font-semibold text-[15px] flex items-center justify-center transition-all duration-200 bg-[#F1F1F2] text-gray-400 cursor-not-allowed';
+                content.textContent = 'Transfer';
+            }
+        }
+
+        // --- Simulated Transfer Action ---
+        function initiateTransfer() {
+            const username = document.getElementById('usernameInput').value.trim();
+            if (!username || state.isTransferring) return;
+
+            const pkg = packages[state.selectedPackageIndex];
+
+            if (pkg.coins > state.coinsBalance) {
+                showToast('Insufficient simulated Coins balance');
+                return;
+            }
+
+            // Start loading state (matches red spinner in screenshot)
+            state.isTransferring = true;
+            updateButtonState();
+
+            setTimeout(() => {
+                state.isTransferring = false;
+                
+                // Deduct simulated funds
+                state.coinsBalance = Math.max(0, state.coinsBalance - pkg.coins);
+                state.usdBalance = Math.max(0, +(state.usdBalance - pkg.usd).toFixed(2));
+                renderBalance();
+                updateButtonState();
+
+                // Add to recent history
+                addHistoryEntry(username, pkg.coins, pkg.usd);
+
+                // Show realistic confirmation modal
+                const randomTx = '#TT' + Math.floor(1000000 + Math.random() * 9000000);
+                document.getElementById('txIdDisplay').textContent = randomTx;
+                document.getElementById('successMessage').innerHTML = `
+                    Successfully sent <span class="font-bold text-[#161823]">${formatNumber(pkg.coins)} Coins</span> (${formatUSD(pkg.usd)}) to <span class="font-bold text-[#FE2C55]">@${escapeHtml(username)}</span>
+                `;
+                openModal('successModal');
+            }, 1350);
+        }
+
+        // --- History Log ---
+        function addHistoryEntry(username, coins, usd) {
+            state.history.unshift({
+                username,
+                coins,
+                usd,
+                time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+            });
+            renderHistory();
+        }
+
+        function renderHistory() {
+            const section = document.getElementById('historySection');
+            const list = document.getElementById('historyList');
+            if (state.history.length === 0) {
+                section.classList.add('hidden');
+                return;
+            }
+            section.classList.remove('hidden');
+            list.innerHTML = state.history.slice(0, 5).map(item => `
+                <div class="flex items-center justify-between bg-[#F8F8F8] px-3.5 py-2.5 rounded-xl border border-gray-100">
+                    <div class="flex items-center space-x-2.5">
+                        <div class="w-8 h-8 rounded-full bg-[#FE2C55]/10 text-[#FE2C55] font-bold text-xs flex items-center justify-center">
+                            @
+                        </div>
+                        <div>
+                            <p class="text-[13px] font-semibold text-[#161823]">@${escapeHtml(item.username)}</p>
+                            <p class="text-[11px] text-gray-400">Sent at ${item.time}</p>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-[13px] font-bold text-[#161823] flex items-center justify-end space-x-1">
+                            ${getCoinSvg('w-3.5 h-3.5')}
+                            <span>-${formatNumber(item.coins)}</span>
+                        </p>
+                        <p class="text-[11px] text-gray-400">${formatUSD(item.usd)}</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function clearHistory() {
+            state.history = [];
+            renderHistory();
+        }
+
+        // --- Balance Customization Settings ---
+        function openModal(id) {
+            if (id === 'settingsModal') {
+                document.getElementById('editUsdInput').value = state.usdBalance.toFixed(2);
+                document.getElementById('editCoinsInput').value = state.coinsBalance;
+            }
+            const modal = document.getElementById(id);
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeModal(id) {
+            const modal = document.getElementById(id);
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function saveCustomBalance() {
+            const usd = parseFloat(document.getElementById('editUsdInput').value);
+            const coins = parseInt(document.getElementById('editCoinsInput').value, 10);
+
+            if (isNaN(usd) || usd < 0 || isNaN(coins) || coins < 0) {
+                showToast('Please enter valid positive numbers');
+                return;
+            }
+
+            state.usdBalance = usd;
+            state.coinsBalance = coins;
+            renderBalance();
+            closeModal('settingsModal');
+            showToast('Balance updated');
+        }
+
+        function resetDefaultBalance() {
+            state.usdBalance = DEFAULT_USD;
+            state.coinsBalance = DEFAULT_COINS;
+            renderBalance();
+            closeModal('settingsModal');
+            showToast('Balance reset to default');
+        }
+
+        function resetForm() {
+            clearUsername();
+            showToast('Form cleared');
+        }
+
+        // --- Toast & Security Helpers ---
+        let toastTimeout;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.classList.remove('opacity-0');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('opacity-0');
+            }, 2200);
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+    </script>
+</body>
+</html>
